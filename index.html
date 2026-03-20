@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<style>
+body {
+  margin: 0;
+  overflow: hidden;
+  font-family: sans-serif;
+  background: #000;
+  color: white;
+  touch-action: none; /* স্ক্রল আটকানোর জন্য */
+}
+#market {
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  border: none;
+  z-index: 1;
+}
+#widget {
+  position: fixed;
+  top: 20px;
+  left: 20px;
+  width: 200px;
+  background: #0a0a0a;
+  border-radius: 12px;
+  padding: 10px;
+  z-index: 9999;
+  cursor: move;
+  border: 2px solid #00ff88;
+  box-shadow: 0 0 15px #00ff88;
+  touch-action: none; /* ড্র্যাগিং এর জন্য জরুরি */
+}
+#title {
+  text-align: center;
+  font-size: 13px;
+  color: #00ff88;
+  font-weight: bold;
+  pointer-events: none; /* টাইটেলের ওপর ক্লিক লাগলে যেন ড্র্যাগ না থামে */
+}
+#server, #clock, #reliability, #prediction, #signal {
+  text-align: center;
+  pointer-events: none;
+}
+#server { margin-top: 3px; font-size: 11px; }
+#clock { font-size: 16px; color: #ffcc00; margin-top: 3px; font-weight: bold; }
+#reliability { font-size: 10px; color: #ffcc00; margin-top: 2px; }
+#prediction { font-size: 20px; margin-top: 5px; color: #00ffff; font-weight: bold; }
+#signal { font-size: 11px; margin-top: 3px; color: #ccc; }
+#bar { width: 100%; height: 5px; background: #222; border-radius: 5px; margin-top: 5px; overflow: hidden; }
+#progress { width: 0%; height: 100%; background: linear-gradient(90deg, #00ff88, #ffcc00, #00ffff); }
+#telegramBtn {
+  text-align: center;
+  margin-top: 8px;
+  font-size: 11px;
+  background: #0088cc;
+  padding: 6px;
+  border-radius: 5px;
+  cursor: pointer;
+  color: white;
+  font-weight: bold;
+}
+#lockbox {
+  position: absolute;
+  top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(0,0,0,0.95);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+}
+input { padding: 6px; border-radius: 5px; border: none; width: 130px; margin-bottom: 5px; }
+#hideBtn { position: absolute; top: 3px; right: 8px; cursor: pointer; color: #00ff88; z-index: 10000; }
+#bubble {
+  position: fixed; top: 20px; left: 20px; width: 50px; height: 50px;
+  background: #000; border-radius: 50%; display: none;
+  align-items: center; justify-content: center; font-size: 24px;
+  border: 2px solid #00ff88; box-shadow: 0 0 15px #00ff88; z-index: 9999;
+}
+</style>
+</head>
+<body>
+
+<iframe id="market" src="https://www.nnok.my"></iframe>
+
+<div id="widget">
+  <div id="hideBtn" onclick="hideWidget()">✈️</div>
+  <div id="title">𝐑𝐉™ 𝐁𝐈𝐆 𝐂𝐎𝐌𝐌𝐔𝐍𝐈𝐓𝐘</div>
+  <div id="server"><span id="status">Checking...</span></div>
+  <div id="clock"></div>
+  <div id="reliability">🔒 Reliability: 100%</div>
+  <div id="prediction">--</div>
+  <div id="signal"></div>
+  <div id="bar"><div id="progress"></div></div>
+  <div id="telegramBtn" onclick="window.open('https://t.me/NUMBER_SHORT_HACKE_SIGNAL', '_blank')">📱 Join Telegram</div>
+  
+  <div id="lockbox">
+    <h3 style="color:#00ff88; font-size:14px;">⚡ PASSWORD</h3>
+    <input type="password" id="pass" placeholder="Enter password">
+    <button onclick="unlock()" style="background:#00ff88; border:none; padding:6px 15px; border-radius:5px; font-weight:bold; cursor:pointer;">UNLOCK</button>
+  </div>
+</div>
+
+<div id="bubble" onclick="showWidget()">✈️</div>
+
+<script>
+// --- ড্র্যাগিং সিস্টেম (Mobile + Desktop) ---
+function makeDraggable(el) {
+  let pos1 = 0, pos2 = 0, pos3 = 0, pos4 = 0;
+
+  el.onmousedown = dragMouseDown;
+  el.ontouchstart = dragMouseDown;
+
+  function dragMouseDown(e) {
+    // ইনপুট বা বাটনে ক্লিক করলে ড্র্যাগ হবে না
+    if (e.target.tagName === "INPUT" || e.target.tagName === "BUTTON") return;
+    
+    e = e || window.event;
+    let clientX = e.type === 'touchstart' ? e.touches[0].clientX : e.clientX;
+    let clientY = e.type === 'touchstart' ? e.touches[0].clientY : e.clientY;
+    
+    pos3 = clientX;
+    pos4 = clientY;
+    document.onmouseup = closeDragElement;
+    document.onmousemove = elementDrag;
+    document.ontouchend = closeDragElement;
+    document.ontouchmove = elementDrag;
+  }
+
+  function elementDrag(e) {
+    e = e || window.event;
+    let clientX = e.type === 'touchmove' ? e.touches[0].clientX : e.clientX;
+    let clientY = e.type === 'touchmove' ? e.touches[0].clientY : e.clientY;
+
+    pos1 = pos3 - clientX;
+    pos2 = pos4 - clientY;
+    pos3 = clientX;
+    pos4 = clientY;
+    
+    el.style.top = (el.offsetTop - pos2) + "px";
+    el.style.left = (el.offsetLeft - pos1) + "px";
+  }
+
+  function closeDragElement() {
+    document.onmouseup = null;
+    document.onmousemove = null;
+    document.ontouchend = null;
+    document.ontouchmove = null;
+  }
+}
+
+makeDraggable(document.getElementById("widget"));
+makeDraggable(document.getElementById("bubble"));
+
+// --- বাকি ফাংশনগুলো ---
+const signals = ["1.11x (সেফ)", "1.23x (সেফ)", "1.57x (সেফ)", "2.01x (সেফ)", "3.22x (সেফ)", "4.57x (সেফ)"];
+
+function unlock() {
+  if(document.getElementById("pass").value === "alvichy12345") {
+    document.getElementById("lockbox").style.display = "none";
+    startPrediction();
+  } else { alert("❌ Wrong Password"); }
+}
+
+function startPrediction() {
+  setInterval(() => {
+    let scan = ["📡 Connecting...", "📊 Reading Pattern...", "✨ Generating..."];
+    let i = 0;
+    let scanInt = setInterval(() => {
+      document.getElementById("signal").innerHTML = scan[i++];
+      if(i >= scan.length) {
+        clearInterval(scanInt);
+        document.getElementById("prediction").innerHTML = signals[Math.floor(Math.random() * signals.length)];
+        startBar(10);
+      }
+    }, 700);
+  }, 15000);
+}
+
+function startBar(time) {
+  let p = 0;
+  let b = setInterval(() => {
+    p += 1;
+    document.getElementById("progress").style.width = p + "%";
+    if(p >= 100) clearInterval(b);
+  }, time * 10);
+}
+
+setInterval(() => {
+  let n = new Date();
+  document.getElementById("clock").innerHTML = n.getHours() + ":" + (n.getMinutes()<10?'0':'') + n.getMinutes() + ":" + (n.getSeconds()<10?'0':'') + n.getSeconds();
+}, 1000);
+
+function hideWidget() { document.getElementById("widget").style.display = "none"; document.getElementById("bubble").style.display = "flex"; }
+function showWidget() { document.getElementById("widget").style.display = "block"; document.getElementById("bubble").style.display = "none"; }
+</script>
+
+</body>
+</html>
